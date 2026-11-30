@@ -23,9 +23,9 @@ void coral_runtime_exec_add(const void *ptrA, const void *ptrB, void *ptrOut) {
 int coral_kernel_main(void) {
     coral_dispatch_request_t *req = (coral_dispatch_request_t *)CORAL_DISPATCH_REQ_ADDR;
 
-    const int32_t *A = (const int32_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-    const int32_t *B = (const int32_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
-    int32_t *Out = (int32_t *)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
+    const int32_t *A = (const int32_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+    const int32_t *B = (const int32_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
+    int32_t *Out = (int32_t *)(uintptr_t)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
 
     uint32_t count = (req->dim_m && req->dim_n) ? ((uint32_t)req->dim_m * (uint32_t)req->dim_n) : (CORAL_TILE_SIZE * CORAL_TILE_SIZE);
 

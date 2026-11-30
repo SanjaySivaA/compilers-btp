@@ -36,9 +36,9 @@ void coral_runtime_exec_matmul(const void *ptrA, const void *ptrB, void *ptrC) {
 int coral_kernel_main(void) {
     coral_dispatch_request_t *req = (coral_dispatch_request_t *)CORAL_DISPATCH_REQ_ADDR;
 
-    const int8_t *A = (const int8_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-    const int8_t *B = (const int8_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
-    int32_t *C = (int32_t *)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
+    const int8_t *A = (const int8_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+    const int8_t *B = (const int8_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
+    int32_t *C = (int32_t *)(uintptr_t)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
 
     uint16_t M = req->dim_m ? req->dim_m : 16;
     uint16_t N = req->dim_n ? req->dim_n : 16;

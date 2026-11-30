@@ -10,9 +10,9 @@ int coral_dispatch_execute(coral_dispatch_request_t *req) {
 
     switch (req->kernel_id) {
         case CORAL_KERNEL_MATMUL: {
-            const int8_t *A = (const int8_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-            const int8_t *B = (const int8_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
-            int32_t *C = (int32_t *)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
+            const int8_t *A = (const int8_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+            const int8_t *B = (const int8_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
+            int32_t *C = (int32_t *)(uintptr_t)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
             uint16_t M = req->dim_m ? req->dim_m : 16;
             uint16_t N = req->dim_n ? req->dim_n : 16;
             uint16_t K = req->dim_k ? req->dim_k : 16;
@@ -20,9 +20,9 @@ int coral_dispatch_execute(coral_dispatch_request_t *req) {
             break;
         }
         case CORAL_KERNEL_CONV2D: {
-            const int8_t *in = (const int8_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-            const int8_t *flt = (const int8_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
-            int32_t *out = (int32_t *)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
+            const int8_t *in = (const int8_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+            const int8_t *flt = (const int8_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
+            int32_t *out = (int32_t *)(uintptr_t)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
             uint16_t in_h = req->input_h ? req->input_h : 16;
             uint16_t in_w = req->input_w ? req->input_w : 16;
             uint16_t in_c = req->channels_in ? req->channels_in : 1;
@@ -37,34 +37,34 @@ int coral_dispatch_execute(coral_dispatch_request_t *req) {
             break;
         }
         case CORAL_KERNEL_ADD: {
-            const int32_t *A = (const int32_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-            const int32_t *B = (const int32_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
-            int32_t *Out = (int32_t *)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
+            const int32_t *A = (const int32_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+            const int32_t *B = (const int32_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
+            int32_t *Out = (int32_t *)(uintptr_t)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
             uint32_t count = (req->dim_m && req->dim_n) ? ((uint32_t)req->dim_m * (uint32_t)req->dim_n) : (CORAL_TILE_SIZE * CORAL_TILE_SIZE);
             ret = coral_kernel_add_impl(A, B, Out, count);
             break;
         }
         case CORAL_KERNEL_ADD_RELU: {
-            const int32_t *A = (const int32_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-            const int32_t *B = (const int32_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
-            int32_t *Out = (int32_t *)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
+            const int32_t *A = (const int32_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+            const int32_t *B = (const int32_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
+            int32_t *Out = (int32_t *)(uintptr_t)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
             uint32_t count = (req->dim_m && req->dim_n) ? ((uint32_t)req->dim_m * (uint32_t)req->dim_n) : (CORAL_TILE_SIZE * CORAL_TILE_SIZE);
             ret = coral_kernel_add_relu_impl(A, B, Out, count);
             break;
         }
         case CORAL_KERNEL_BN_RELU: {
-            const int32_t *in = (const int32_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-            const int32_t *mean = (const int32_t *)req->arg1;
-            const int32_t *scale = (const int32_t *)req->arg2;
-            const int32_t *bias = (const int32_t *)req->arg3;
-            int32_t *out = (int32_t *)(req->arg4 ? req->arg4 : CORAL_DEFAULT_OUTPUT_ADDR);
+            const int32_t *in = (const int32_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+            const int32_t *mean = (const int32_t *)(uintptr_t)req->arg1;
+            const int32_t *scale = (const int32_t *)(uintptr_t)req->arg2;
+            const int32_t *bias = (const int32_t *)(uintptr_t)req->arg3;
+            int32_t *out = (int32_t *)(uintptr_t)(req->arg4 ? req->arg4 : CORAL_DEFAULT_OUTPUT_ADDR);
             uint32_t count = (req->dim_m && req->dim_n) ? ((uint32_t)req->dim_m * (uint32_t)req->dim_n) : (CORAL_TILE_SIZE * CORAL_TILE_SIZE);
             ret = coral_kernel_bn_relu_impl(in, mean, scale, bias, out, count);
             break;
         }
         case CORAL_KERNEL_DMA_PAD: {
-            const int8_t *src = (const int8_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-            int8_t *dst = (int8_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_OUTPUT_ADDR);
+            const int8_t *src = (const int8_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+            int8_t *dst = (int8_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_OUTPUT_ADDR);
             uint16_t src_h = req->input_h ? req->input_h : 16;
             uint16_t src_w = req->input_w ? req->input_w : 16;
             uint8_t low_h = (uint8_t)req->pad_h;
@@ -84,8 +84,10 @@ int coral_dispatch_execute(coral_dispatch_request_t *req) {
     return ret;
 }
 
+#ifndef CORAL_HOST_BUILD
 // Target entry point when running as resident dispatcher
 int main(void) {
-    coral_dispatch_request_t *req = (coral_dispatch_request_t *)CORAL_DISPATCH_REQ_ADDR;
+    coral_dispatch_request_t *req = (coral_dispatch_request_t *)(uintptr_t)CORAL_DISPATCH_REQ_ADDR;
     return coral_dispatch_execute(req);
 }
+#endif

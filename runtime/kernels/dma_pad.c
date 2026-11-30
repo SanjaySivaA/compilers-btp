@@ -45,8 +45,8 @@ void coral_runtime_exec_dma_pad(const void *ptrSrc, void *ptrDst,
 int coral_kernel_main(void) {
     coral_dispatch_request_t *req = (coral_dispatch_request_t *)CORAL_DISPATCH_REQ_ADDR;
 
-    const int8_t *src = (const int8_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-    int8_t *dst       = (int8_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_OUTPUT_ADDR);
+    const int8_t *src = (const int8_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+    int8_t *dst       = (int8_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_OUTPUT_ADDR);
 
     uint16_t src_h = req->input_h ? req->input_h : 16;
     uint16_t src_w = req->input_w ? req->input_w : 16;

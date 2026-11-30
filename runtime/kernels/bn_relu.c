@@ -35,11 +35,11 @@ void coral_runtime_exec_bn_relu(const void *ptrInput, const void *ptrMean,
 int coral_kernel_main(void) {
     coral_dispatch_request_t *req = (coral_dispatch_request_t *)CORAL_DISPATCH_REQ_ADDR;
 
-    const int32_t *input = (const int32_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-    const int32_t *mean  = (const int32_t *)req->arg1;
-    const int32_t *scale = (const int32_t *)req->arg2;
-    const int32_t *bias  = (const int32_t *)req->arg3;
-    int32_t *output      = (int32_t *)(req->arg4 ? req->arg4 : CORAL_DEFAULT_OUTPUT_ADDR);
+    const int32_t *input = (const int32_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+    const int32_t *mean  = (const int32_t *)(uintptr_t)req->arg1;
+    const int32_t *scale = (const int32_t *)(uintptr_t)req->arg2;
+    const int32_t *bias  = (const int32_t *)(uintptr_t)req->arg3;
+    int32_t *output      = (int32_t *)(uintptr_t)(req->arg4 ? req->arg4 : CORAL_DEFAULT_OUTPUT_ADDR);
 
     uint32_t count = (req->dim_m && req->dim_n) ? ((uint32_t)req->dim_m * (uint32_t)req->dim_n) : (CORAL_TILE_SIZE * CORAL_TILE_SIZE);
 

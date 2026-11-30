@@ -11,6 +11,7 @@ int coral_kernel_conv2d_impl(const int8_t *input, const int8_t *filter, int32_t 
                             uint8_t stride_h, uint8_t stride_w,
                             uint8_t pad_h, uint8_t pad_w) {
     if (!input || !filter || !output) return -1;
+    if (in_c == 0 || out_c == 0 || k_h == 0 || k_w == 0) return -2;
     if (stride_h == 0) stride_h = 1;
     if (stride_w == 0) stride_w = 1;
 
@@ -66,9 +67,9 @@ void coral_runtime_exec_conv2d(const void *ptrInput, const void *ptrFilter, void
 int coral_kernel_main(void) {
     coral_dispatch_request_t *req = (coral_dispatch_request_t *)CORAL_DISPATCH_REQ_ADDR;
 
-    const int8_t *input = (const int8_t *)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
-    const int8_t *filter = (const int8_t *)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
-    int32_t *output = (int32_t *)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
+    const int8_t *input = (const int8_t *)(uintptr_t)(req->arg0 ? req->arg0 : CORAL_DEFAULT_INPUT_A_ADDR);
+    const int8_t *filter = (const int8_t *)(uintptr_t)(req->arg1 ? req->arg1 : CORAL_DEFAULT_INPUT_B_ADDR);
+    int32_t *output = (int32_t *)(uintptr_t)(req->arg2 ? req->arg2 : CORAL_DEFAULT_OUTPUT_ADDR);
 
     uint16_t in_h = req->input_h ? req->input_h : 16;
     uint16_t in_w = req->input_w ? req->input_w : 16;
