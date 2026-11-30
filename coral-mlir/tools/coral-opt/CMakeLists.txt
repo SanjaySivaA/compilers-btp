@@ -6,6 +6,8 @@ add_llvm_executable(coral-opt
   main.cpp
 )
 
+llvm_update_compile_flags(coral-opt)
+
 # Stitch the LLVM engine, the standard MLIR dialects, and our custom Coral library together
 target_link_libraries(coral-opt PRIVATE
   CoralDialect
@@ -13,3 +15,5 @@ target_link_libraries(coral-opt PRIVATE
   ${dialect_libs}
   ${extension_libs}
 )
+
+mlir_check_all_link_libraries(coral-opt)

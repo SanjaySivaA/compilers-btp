@@ -7,9 +7,17 @@ add_mlir_dialect_library(CoralDialect
   CoralOpsIncGen
 
   LINK_LIBS PUBLIC
+  MLIRArithDialect
+  MLIRBufferizationDialect
+  MLIRBytecodeOpInterface
+  MLIRFuncDialect
   MLIRIR
   MLIRLinalgDialect
-  MLIRPass
-  MLIRTransforms
   MLIRLLVMDialect
+  MLIRMemRefDialect
+  MLIRPass
+  MLIRSideEffectInterfaces
+  MLIRSupport
+  MLIRTensorDialect
+  MLIRTransforms
 )
