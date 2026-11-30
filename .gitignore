@@ -4,3 +4,4 @@ venv/
 *.log
 *.elf
 */__pycache__/
+*/build-make/
