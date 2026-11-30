@@ -1,4 +1,4 @@
-name: BTP Simulator CI
+name: Coral CI
 
 on:
   push:
