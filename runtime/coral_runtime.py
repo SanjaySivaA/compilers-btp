@@ -13,13 +13,19 @@ this runtime uses modular common kernels loaded dynamically or dispatched
 via a resident ITCM dispatcher.
 """
 
+from __future__ import annotations
+
 import os
 import shutil
 import struct
 import subprocess
 import tempfile
-import numpy as np
 from typing import Dict, List, Optional, Tuple, Union
+
+try:
+    import numpy as np
+except ImportError:
+    np = None  # Deferred until tensor operations are invoked
 
 # ============================================================================
 # Memory Map & ABI Constants

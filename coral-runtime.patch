@@ -52,7 +52,7 @@ new file mode 100644
 index 0000000..0c2cc54
 --- /dev/null
 +++ b/sim/coral_runtime.cc
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,134 @@
 +#include <iostream>
 +#include <fstream>
 +#include <iomanip>
