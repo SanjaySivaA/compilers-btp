@@ -17,7 +17,13 @@ jobs:
         with:
           submodules: recursive
 
-      # 2. Apply custom runtime patch to coral-mpact submodule
+      # 2. Install host build & test dependencies
+      - name: Install Host Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake python3-numpy
+
+      # 3. Apply custom runtime patch to coral-mpact submodule
       - name: Apply Coral-MPACT Custom Runtime Patch
         run: |
           echo "Applying local patch to submodule..."
@@ -25,7 +31,7 @@ jobs:
           git apply ../../coral-runtime.patch
           git status
 
-      # 3. Install xPack RISC-V GCC Toolchain
+      # 4. Install xPack RISC-V GCC Toolchain
       - name: Setup xPack RISC-V GCC Toolchain
         run: |
           echo "Downloading xPack RISC-V GCC..."
@@ -38,19 +44,29 @@ jobs:
           # Verify installation
           riscv-none-elf-gcc --version
 
-      # 4. Build the custom runtime target with Bazel
+      # 5. Build the custom runtime target with Bazel
       - name: Build Simulator Runtime
         run: |
           cd third_party/coral-mpact
           bazel build //sim:coral_runtime
 
-      # 5. Build Firmware and Run Simulation Test
-      - name: Run Simulation Test
+      # 6. Build Firmware, Runtime Kernels, and Run Simulation & CTest Suites
+      - name: Build & Test Runtime
         run: |
           cd runtime
-          # Compile firmware using xPack toolchain (note the binary name prefix)
+          # Compile firmware using xPack toolchain
           riscv-none-elf-gcc -march=rv32imf -mabi=ilp32 -O2 -T linker.ld start.s target_main.c -o firmware.elf -nostdlib
           
-          # Execute Python runner driver
+          # Execute Python runner driver and verify DTCM output
           python3 run_sim.py firmware.elf --timeout 2.0 --out result.bin --log-out simulation.log
           cat simulation.log
+          grep -qi "0xdeadbeef" simulation.log
+
+          # Build all standalone & resident runtime kernels and run Python test suite
+          bash scripts/build_kernels.sh
+          python3 test/test_runtime_library.py
+
+          # Build host runtime library and run CTest
+          cmake -S . -B build-make
+          cmake --build build-make -j$(nproc)
+          ctest --test-dir build-make --output-on-failure
