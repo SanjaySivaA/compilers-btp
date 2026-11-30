@@ -13,7 +13,7 @@ jobs:
     steps:
       # 1. Checkout main repo and recursively initialize submodules
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: recursive
 
@@ -37,9 +37,12 @@ jobs:
           echo "Downloading xPack RISC-V GCC..."
           wget -q https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v13.2.0-2/xpack-riscv-none-elf-gcc-13.2.0-2-linux-x64.tar.gz
           tar -xzf xpack-riscv-none-elf-gcc-13.2.0-2-linux-x64.tar.gz
+          rm -f xpack-riscv-none-elf-gcc-13.2.0-2-linux-x64.tar.gz
           
-          # Add bin directory to GitHub Actions PATH for subsequent steps
-          echo "$PWD/xpack-riscv-none-elf-gcc-13.2.0/bin" >> $GITHUB_PATH
+          TOOLCHAIN_BIN="$PWD/xpack-riscv-none-elf-gcc-13.2.0-2/bin"
+          # Add bin directory to GitHub Actions PATH for subsequent steps and current step
+          echo "$TOOLCHAIN_BIN" >> "$GITHUB_PATH"
+          export PATH="$TOOLCHAIN_BIN:$PATH"
           
           # Verify installation
           riscv-none-elf-gcc --version
