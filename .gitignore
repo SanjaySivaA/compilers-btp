@@ -3,3 +3,4 @@
 venv/
 *.log
 *.elf
+*/__pycache__/
